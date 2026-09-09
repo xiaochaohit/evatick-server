@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { stat } from 'node:fs/promises'
 
+import { parsePreviewInterval, previewBucket } from './preview-interval.js'
+
 import { DuckDBInstance, type DuckDBConnection } from '@duckdb/node-api'
 import { ProviderRoutingError } from '@evatick/core'
 
@@ -162,7 +164,9 @@ export interface LocalInstrumentSummary {
 }
 
 export interface LocalBarSummary {
-  interval: DataSyncInterval
+  interval: string
+  sources: string[]
+  source_records: number
   trading_date: string
   period_start: string
   period_end: string
@@ -721,85 +725,53 @@ export class DataSyncManager {
     }
   }
 
-  async browseBars(
-    request: {
-      instrumentId: string
-      interval: DataSyncInterval
-      start?: string
-      end?: string
-      limit: number
-      offset: number
-    },
-  ): Promise<{ total: number; items: readonly LocalBarSummary[] }> {
+  async browseBars(request: {
+    instrumentId: string
+    interval: string
+    start?: string
+    end?: string
+    limit: number
+    offset: number
+  }): Promise<{ total: number; items: readonly LocalBarSummary[] }> {
     await this.ready
-    const filterParameters = {
-      instrument_id: request.instrumentId,
-      start: request.start ?? '',
-      end: request.end ?? '',
-    }
-    const pageParameters = {
-      ...filterParameters,
-      limit: request.limit,
-      offset: request.offset,
-    }
-    const table = request.interval === '1m' ? 'minute_bars' : 'daily_bars'
-    const totalReader = await this.db.runAndReadAll(`
-      SELECT count(*)::BIGINT AS total FROM ${table}
+    const interval = parsePreviewInterval(request.interval)
+    if (!interval) throw new Error('Invalid preview interval')
+    const minute = interval.base === '1m'
+    const native = request.interval === interval.base
+    const bucket = previewBucket(request.interval, request.instrumentId)
+    const parameters = { instrument_id: request.instrumentId, start: request.start ?? '', end: request.end ?? '' }
+    const cte = `WITH selected AS (
+      SELECT *, ${minute ? 'period_start' : "trading_date::VARCHAR || 'T00:00:00+08:00'"} AS bar_start,
+        ${minute ? 'period_end' : "trading_date::VARCHAR || 'T23:59:59+08:00'"} AS bar_end,
+        ${native ? (minute ? 'period_start' : 'trading_date::VARCHAR') : bucket} AS bucket
+      FROM ${minute ? 'minute_bars' : 'daily_bars'}
       WHERE instrument_id = $instrument_id AND adjustment = 'none'
         AND ($start = '' OR trading_date >= $start::DATE)
         AND ($end = '' OR trading_date <= $end::DATE)
-    `, filterParameters)
-    if (request.interval === '1m') {
-      const reader = await this.db.runAndReadAll(`
-        SELECT trading_date::VARCHAR AS trading_date, period_start, period_end,
-          open, high, low, close, volume, turnover, complete
-        FROM minute_bars
-        WHERE instrument_id = $instrument_id AND adjustment = 'none'
-          AND ($start = '' OR trading_date >= $start::DATE)
-          AND ($end = '' OR trading_date <= $end::DATE)
-        ORDER BY period_start DESC
-        LIMIT $limit OFFSET $offset
-      `, pageParameters)
-      return {
-        total: Number(totalReader.getRowObjectsJson()[0]?.total ?? 0),
-        items: reader.getRowObjectsJson().map((row) => ({
-          interval: '1m',
-          trading_date: String(row.trading_date),
-          period_start: String(row.period_start),
-          period_end: String(row.period_end),
-          open: String(row.open), high: String(row.high), low: String(row.low),
-          close: String(row.close),
-          volume: row.volume === null ? null : Number(row.volume),
-          turnover: row.turnover === null ? null : String(row.turnover),
-          complete: Boolean(row.complete),
-        })),
-      }
-    }
-    const reader = await this.db.runAndReadAll(`
-      SELECT trading_date::VARCHAR AS trading_date, open, high, low, close, volume, turnover
-      FROM daily_bars
-      WHERE instrument_id = $instrument_id AND adjustment = 'none'
-        AND ($start = '' OR trading_date >= $start::DATE)
-        AND ($end = '' OR trading_date <= $end::DATE)
-      ORDER BY trading_date DESC
-      LIMIT $limit OFFSET $offset
-    `, pageParameters)
+    ), aggregated AS (
+      SELECT min(trading_date)::VARCHAR AS trading_date, min(bar_start) AS period_start, max(bar_end) AS period_end,
+        first(open ORDER BY bar_start) AS open, max(high) AS high, min(low) AS low,
+        first(close ORDER BY bar_start DESC) AS close,
+        CASE WHEN count(volume) = count(*) THEN sum(volume) END AS volume,
+        CASE WHEN count(turnover) = count(*) THEN sum(turnover) END AS turnover,
+        count(*)::INTEGER AS source_records,
+        list_sort(list(DISTINCT provider || CASE WHEN upstream IS NOT NULL THEN ' · ' || upstream ELSE '' END)) AS sources,
+        ${minute ? `bool_and(complete) AND count(*) = ${interval.size * (interval.unit === 'h' ? 60 : 1)}` : native ? 'true' : 'false'} AS complete
+      FROM selected GROUP BY bucket
+    )`
+    const count = await this.db.runAndReadAll(`${cte} SELECT count(*)::INTEGER AS total FROM aggregated`, parameters)
+    const rows = await this.db.runAndReadAll(`${cte} SELECT * FROM aggregated ORDER BY period_start DESC LIMIT $limit OFFSET $offset`,
+      { ...parameters, limit: request.limit, offset: request.offset })
     return {
-      total: Number(totalReader.getRowObjectsJson()[0]?.total ?? 0),
-      items: reader.getRowObjectsJson().map((row) => {
-        const tradingDate = String(row.trading_date)
-        return {
-          interval: '1d',
-          trading_date: tradingDate,
-          period_start: `${tradingDate}T00:00:00+08:00`,
-          period_end: `${tradingDate}T23:59:59+08:00`,
-          open: String(row.open), high: String(row.high), low: String(row.low),
-          close: String(row.close),
-          volume: row.volume === null ? null : Number(row.volume),
-          turnover: row.turnover === null ? null : String(row.turnover),
-          complete: true,
-        }
-      }),
+      total: Number(count.getRowObjectsJson()[0]?.total ?? 0),
+      items: rows.getRowObjectsJson().map((row) => ({
+        interval: request.interval, trading_date: String(row.trading_date),
+        period_start: String(row.period_start), period_end: String(row.period_end),
+        open: String(row.open), high: String(row.high), low: String(row.low), close: String(row.close),
+        volume: row.volume === null ? null : Number(row.volume),
+        turnover: row.turnover === null ? null : String(row.turnover), complete: Boolean(row.complete),
+        source_records: Number(row.source_records), sources: row.sources as string[],
+      })),
     }
   }
 

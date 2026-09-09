@@ -575,7 +575,7 @@ describe('local historical data synchronization', () => {
       expect(browserPage).toContain('数据浏览')
       expect(browserPage).not.toContain('<h1')
       expect(browserPage).not.toContain('数据源健康')
-      expect(browserPage).toContain('1 分钟')
+      expect(browserPage).toContain('id="period-options"')
       expect(browserPage).toContain('data-type="crypto" data-market="">加密货币')
       expect(browserPage).toContain('data-type="future" data-market="CN">国内期货')
       expect(browserPage).toContain('data-type="future" data-market="GLOBAL">国际期货')

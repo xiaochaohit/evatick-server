@@ -33,6 +33,7 @@ import { BoundedExecutor, SingleFlight } from './concurrency.js'
 import { dataBrowserDashboardHtml } from './data-browser-dashboard.js'
 import { dataSourceDashboardHtml } from './data-source-dashboard.js'
 import { DataSourcePreferences } from './data-source-preferences.js'
+import { parsePreviewInterval } from './preview-interval.js'
 import { DataSyncManager, nextDataSyncRun } from './data-sync-manager.js'
 import { dataSyncDashboardHtml } from './data-sync-dashboard.js'
 import { ProviderHealthMonitor } from './provider-health.js'
@@ -595,7 +596,7 @@ export class EvaHttpService extends Service {
       const validDate = (value: string | undefined) =>
         value === undefined || /^\d{4}-\d{2}-\d{2}$/.test(value)
       if (
-        (interval !== '1m' && interval !== '1d') ||
+        !parsePreviewInterval(interval) ||
         !validDate(start) || !validDate(end) || (start && end && start > end) ||
         !Number.isInteger(limit) || limit < 1 || limit > 500 ||
         !Number.isInteger(offset) || offset < 0
