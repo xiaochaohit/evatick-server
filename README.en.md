@@ -1,6 +1,6 @@
 <div align="center">
 
-# EVA Tick Server
+# evatick Server
 
 **Normalized, readable financial data for LLMs, AI agents, and automated clients.**
 
@@ -13,23 +13,23 @@ English · [简体中文](README.md)
 
 </div>
 
-EVA Tick Server (`evatickd`) turns fragmented, provider-specific market data into normalized, readable, versioned JSON designed for large language models and tool-using agents. It maintains a canonical instrument catalog, performs search and resolution, routes requests with timeouts and fallback, and serves the EVA CLI and other automated clients through HTTP.
+evatick Server (`evatickd`) turns fragmented, provider-specific market data into normalized, readable, versioned JSON designed for large language models and tool-using agents. It maintains a canonical instrument catalog, performs search and resolution, routes requests with timeouts and fallback, and serves the evatick CLI and other automated clients through HTTP.
 
 The current release covers mainland China A-shares; Shanghai, Shenzhen, and CSI indices; all six mainland China futures exchanges; international gold, silver, and crude-oil daily reference/continuous series; and exchange-scoped Binance and Coinbase cryptocurrency markets. HiThink Fuyao supplies official A-share and index catalogs, snapshots, and daily bars. Optional China Galaxy Securities AmazingData support adds A-share and index catalogs, snapshots, intraday/daily bars, adjustment factors, and historical index membership. AKShare remains optional for free-source fallback, uncovered futures capabilities, and Sina Finance foreign-commodity daily bars; no single provider defines the product boundary.
 
 <!-- Media slot: add a demo GIF/WebP at docs/assets/evatick-demo.webp, then uncomment the next line. -->
-<!-- ![EVA Tick Server demo](docs/assets/evatick-demo.webp) -->
+<!-- ![evatick Server demo](docs/assets/evatick-demo.webp) -->
 
 ## Built for LLMs and AI agents
 
-Traditional financial APIs often expose provider-specific functions, identifiers, and fields directly, making them difficult for models to understand, invoke, and combine. EVA Tick Server adds a stable semantic layer between models and data providers:
+Traditional financial APIs often expose provider-specific functions, identifiers, and fields directly, making them difficult for models to understand, invoke, and combine. evatick Server adds a stable semantic layer between models and data providers:
 
 - **Understandable domain semantics** — consistent concepts such as instruments, quotes, bars, and index constituents reduce guesswork about upstream terminology.
 - **Predictable structures** — versioned JSON schemas, normalized fields, and canonical instrument IDs make tool calls and result parsing more reliable.
 - **Traceable results** — provenance, fetch times, partial and stale states, and warnings help models communicate uncertainty.
 - **Composable discovery** — catalog, search, and resolution endpoints safely map natural language or trading codes to canonical instruments.
 
-## Why EVA Tick Server
+## Why evatick Server
 
 - **Provider-independent contracts** — clients consume stable instrument and market-data models instead of upstream functions or fields.
 - **Canonical instrument identity** — stable IDs such as `cn:equity:XSHE:000001` connect trading codes, aliases, and provider identifiers.
@@ -164,7 +164,7 @@ AMAZINGDATA_HOST=<vendor-host>
 AMAZINGDATA_PORT=<vendor-port>
 ```
 
-The provider maintains one authenticated Python sidecar and reconnects after an aborted or failed process. EVA stores raw bars in DuckDB; SDK-required internal files remain under the configured `cachePath`.
+The provider maintains one authenticated Python sidecar and reconnects after an aborted or failed process. evatick stores raw bars in DuckDB; SDK-required internal files remain under the configured `cachePath`.
 
 > [!IMPORTANT]
 > Installing the SDK and logging in do not prove that market-data entitlements are active. A simulation account restricted to basic Level-1 stock snapshots can only be validated during trading hours with `SubscribeData.register(..., Period.snapshot.value)`. `MarketData.query_snapshot()` is a historical-snapshot query and is not a substitute for realtime subscription entitlement testing. Calendars, historical snapshots, bars, adjustment factors, and constituents require their corresponding entitlements.
@@ -175,7 +175,7 @@ Before adding AmazingData to production configuration, complete live SDK accepta
 2. Retrieve the A-share catalog.
 3. Subscribe to one A-share Level-1 snapshot during trading hours and receive a callback.
 4. Validate calendars, historical snapshots, intraday/daily bars, adjustment factors, and index constituents separately.
-5. Confirm that a timeout terminates a stuck sidecar and EVA falls back to another provider.
+5. Confirm that a timeout terminates a stuck sidecar and evatick falls back to another provider.
 6. Only after all required checks pass, add `providers.amazingdata` to production configuration and restart the service. Keep simulation or partially entitled accounts disabled.
 
 After enabling it, restart and verify the service:
@@ -267,7 +267,7 @@ eva CLI / HTTP clients
           │
           │ Bearer API key
           ▼
-  Versioned HTTP API ───────── EVA Admin Console
+  Versioned HTTP API ───────── evatick Admin Console
           │
           ▼
 Catalog · Resolution · Routing · Normalization · Sync
@@ -328,7 +328,7 @@ The admin console is available by default at [http://127.0.0.1:8765/admin](http:
 - Administrator password and session management
 
 <!-- Screenshot slot: add the admin console image at docs/assets/admin-console.png, then uncomment the next line. -->
-<!-- ![EVA Admin Console](docs/assets/admin-console.png) -->
+<!-- ![evatick Admin Console](docs/assets/admin-console.png) -->
 
 If the service listens on a public interface, terminate TLS with a trusted reverse proxy and restrict access with firewall or security-group rules. Never commit configurations, credentials, API keys, or data directories to version control.
 

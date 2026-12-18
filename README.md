@@ -1,6 +1,6 @@
 <div align="center">
 
-# EVA Tick Server
+# evatick Server
 
 **为大模型、AI Agent 与自动化客户端提供更规范、更可读的金融数据。**
 
@@ -13,23 +13,23 @@
 
 </div>
 
-EVA Tick Server（`evatickd`）将分散、异构的市场数据转换为适合大模型理解和调用的规范化、可读、版本化 JSON。它维护规范金融标的目录，完成搜索与解析、查询路由、超时重试、数据源回退和结果规范化，并通过 HTTP API 服务 EVA CLI、AI Agent 与其他自动化客户端。
+evatick Server（`evatickd`）将分散、异构的市场数据转换为适合大模型理解和调用的规范化、可读、版本化 JSON。它维护规范金融标的目录，完成搜索与解析、查询路由、超时重试、数据源回退和结果规范化，并通过 HTTP API 服务 evatick CLI、AI Agent 与其他自动化客户端。
 
 当前版本覆盖中国内地 A 股、上交所/深交所/中证指数、六家中国期货交易所、国际黄金白银与原油日线参考/连续序列，以及按交易所隔离的 Binance 和 Coinbase 加密货币。同花顺扶摇提供官方 A 股与指数目录、快照和日线；可选的银河证券星耀数智 AmazingData 提供 A 股与指数目录、快照、分钟/日线、复权因子和历史指数成分；AKShare 可选地补充免费行情、未覆盖期货能力和新浪财经外盘商品日线。任何单一数据提供方都不是服务的产品边界。
 
 <!-- 媒体位：将快速演示 GIF/WebP 放在 docs/assets/evatick-demo.webp，然后取消下一行注释。 -->
-<!-- ![EVA Tick Server 快速演示](docs/assets/evatick-demo.webp) -->
+<!-- ![evatick Server 快速演示](docs/assets/evatick-demo.webp) -->
 
 ## 为大模型与 AI Agent 而设计
 
-传统金融数据接口往往直接暴露数据源特有的函数、代码和字段，增加了模型理解、工具调用和跨数据源组合的难度。EVA Tick Server 在模型与数据提供方之间建立稳定的语义层：
+传统金融数据接口往往直接暴露数据源特有的函数、代码和字段，增加了模型理解、工具调用和跨数据源组合的难度。evatick Server 在模型与数据提供方之间建立稳定的语义层：
 
 - **可理解的领域语义**：使用金融标的、行情快照、行情柱和指数成分等统一概念，减少模型对上游术语的猜测。
 - **可预测的结构**：用带版本号的 JSON Schema、规范字段和稳定标的 ID 提高工具调用与结果解析的可靠性。
 - **可追溯的结果**：返回数据来源、抓取时间、部分结果、陈旧状态和警告，让模型能够表达不确定性。
 - **可组合的发现流程**：通过目录、搜索和解析接口，将自然语言或交易代码安全地映射到规范金融标的。
 
-## 为什么选择 EVA Tick Server
+## 为什么选择 evatick Server
 
 - **提供方无关的契约**：客户端面向稳定的金融标的与市场数据模型，而不是上游库的函数或字段。
 - **规范标的身份**：用类似 `cn:equity:XSHE:000001` 的稳定 ID 关联交易代码、别名与提供方标识。
@@ -174,7 +174,7 @@ curl --fail --silent --show-error http://127.0.0.1:8765/v1/health
 `configured HiThink API key environment variable is missing`，说明配置中的环境变量名与进程实际收到的变量不一致。
 
 > [!IMPORTANT]
-> `HITHINK_FINANCE_API_KEY` 用于 EVA Tick Server 访问同花顺上游；后文通过管理中心创建的 `EVA_API_KEY` 用于客户端访问 EVA Tick Server。两者用途不同，不应混用。
+> `HITHINK_FINANCE_API_KEY` 用于 evatick Server 访问同花顺上游；后文通过管理中心创建的 `EVA_API_KEY` 用于客户端访问 evatick Server。两者用途不同，不应混用。
 
 #### 配置银河证券星耀数智 AmazingData Provider
 
@@ -233,7 +233,7 @@ AMAZINGDATA_HOST=<vendor-host>
 AMAZINGDATA_PORT=<vendor-port>
 ```
 
-Provider 使用一个长期运行的 Python sidecar 维持单一登录会话；超时或取消会终止异常会话，下次请求自动重新登录。原始行情柱继续写入 EVA 的 DuckDB，SDK 必需的内部缓存仅位于 `cachePath`。
+Provider 使用一个长期运行的 Python sidecar 维持单一登录会话；超时或取消会终止异常会话，下次请求自动重新登录。原始行情柱继续写入 evatick 的 DuckDB，SDK 必需的内部缓存仅位于 `cachePath`。
 
 > [!IMPORTANT]
 > 安装 SDK 和成功登录不等于数据权限已经开通。仿真账号若仅授权“基础行情 Level-1 股票快照”，只能按手册使用 `SubscribeData.register(..., Period.snapshot.value)` 验证交易时段内的实时股票快照；`MarketData.query_snapshot()` 属于历史快照查询，不应拿它代替实时订阅验权。交易日历、历史快照、分钟/日线、复权因子和指数成分需要对应权限。
@@ -244,7 +244,7 @@ Provider 使用一个长期运行的 Python sidecar 维持单一登录会话；�
 2. 获取 A 股目录。
 3. 在交易时段订阅单只 A 股 Level-1 快照并收到回调。
 4. 分别验证交易日历、历史快照、分钟线、日线、复权因子和指数成分。
-5. 验证超时会终止异常 sidecar，且 EVA 能回退到其他数据提供方。
+5. 验证超时会终止异常 sidecar，且 evatick 能回退到其他数据提供方。
 6. 验收全部通过后，才将 `providers.amazingdata` 写入生产配置并重启服务；仿真账号或权限不完整的账号保持禁用。
 
 启用后执行：
@@ -339,7 +339,7 @@ eva CLI / HTTP 客户端
           │
           │ Bearer API 密钥
           ▼
-   版本化 HTTP API ───────── EVA 管理中心
+   版本化 HTTP API ───────── evatick 管理中心
           │
           ▼
 目录 · 解析 · 路由 · 规范化 · 同步
@@ -400,7 +400,7 @@ CLI 与服务端只通过 HTTP API 通信，不依赖服务端实现代码。数
 - 管理员密码修改与会话管理
 
 <!-- 截图位：将管理中心截图放在 docs/assets/admin-console.png，然后取消下一行注释。 -->
-<!-- ![EVA 管理中心](docs/assets/admin-console.png) -->
+<!-- ![evatick 管理中心](docs/assets/admin-console.png) -->
 
 如果服务监听在公网地址，应通过可信反向代理提供 TLS，并使用防火墙或安全组限制访问。不要将配置、凭据、API 密钥或数据目录提交到版本控制。
 

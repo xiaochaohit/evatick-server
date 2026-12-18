@@ -1,16 +1,16 @@
 # Third-party notices
 
-EVA 服务端 is distributed under the MIT License in `LICENSE`. Its direct
+evatick Server is distributed under the MIT License in `LICENSE`. Its direct
 runtime dependencies are installed separately by Python or pnpm and remain
 subject to their own licenses. They are not vendored in this repository.
 
 | Dependency | Use | License |
 | --- | --- | --- |
-| [AKShare](https://github.com/akfamily/akshare) | EVA 服务端 data provider | MIT |
-| [BaoStock](http://www.baostock.com) | EVA 服务端 fallback data source | BSD License, as declared by the 0.9.3 package metadata |
-| [Cordis](https://github.com/deepseek-ai/deepseek-harness/tree/main/vendor/cordis) | EVA 服务端 plugin lifecycle | MIT |
+| [AKShare](https://github.com/akfamily/akshare) | evatick Server data provider | MIT |
+| [BaoStock](http://www.baostock.com) | evatick Server fallback data source | BSD License, as declared by the 0.9.3 package metadata |
+| [Cordis](https://github.com/deepseek-ai/deepseek-harness/tree/main/vendor/cordis) | evatick Server plugin lifecycle | MIT |
 | [DuckDB Node API](https://github.com/duckdb/duckdb-node-neo) | Local historical-data warehouse | MIT |
-| [Fastify](https://github.com/fastify/fastify) | EVA 服务端 HTTP transport | MIT |
+| [Fastify](https://github.com/fastify/fastify) | evatick Server HTTP transport | MIT |
 | China Galaxy Securities AmazingData / TGW | Optional paid market-data provider; installed separately and not redistributed by this repository | Proprietary; account agreement and vendor authorization apply |
 
 AmazingData and TGW wheels, documentation, credentials, and market data are not

@@ -1,7 +1,7 @@
 ---
 version: "1.0"
-name: "EVA Market Intelligence"
-description: "A dark-first, data-legible design system for EVA's market-data infrastructure, historical chart training, review community, and operational tools. Near-black green-tinted surfaces, a restrained mint brand signal, precise hairlines, readable financial numerics, and calm technical typography create an interface that feels trustworthy, engineered, and focused rather than speculative or promotional."
+name: "evatick Market Intelligence"
+description: "A dark-first, data-legible design system for the evatick market-data infrastructure, historical chart training, review community, and operational tools. Near-black green-tinted surfaces, a restrained mint brand signal, precise hairlines, readable financial numerics, and calm technical typography create an interface that feels trustworthy, engineered, and focused rather than speculative or promotional."
 
 colors:
   brand-primary: "#59D6AD"
@@ -129,11 +129,11 @@ rounded:
   full: "50%"
 ---
 
-# EVA Design System
+# evatick Design System
 
 ## 1. Design intent
 
-EVA turns complex market data into a stable language for people, software, and AI agents. The interface must therefore feel legible, calm, exact, and operational. It must never resemble a casino, a hype-driven crypto promotion, or a guaranteed-return product.
+evatick turns complex market data into a stable language for people, software, and AI agents. The interface must therefore feel legible, calm, exact, and operational. It must never resemble a casino, a hype-driven crypto promotion, or a guaranteed-return product.
 
 The visual system combines four ideas:
 
@@ -163,7 +163,7 @@ The default experience is dark. Light mode is a fully supported reading preferen
 - active navigation and selected controls;
 - keyboard focus rings;
 - progress and live connection signals;
-- small identity accents and the EVA mark.
+- small identity accents and the evatick mark.
 
 Do not use brand green for large decorative backgrounds or every icon. Most of the interface should remain ink, muted green-gray, and near-black.
 
@@ -254,7 +254,7 @@ No glassmorphism. Backdrop blur is permitted only for sticky navigation and over
 
 - 64–72px tall, sticky when useful.
 - Canvas at 88–96% opacity with a bottom hairline.
-- EVA mark and product name left; primary routes centered or adjacent; account actions right.
+- evatick mark and product name left; primary routes centered or adjacent; account actions right.
 - Active state uses mint text plus a 2px underline or small solid indicator, never a glowing pill.
 
 `admin-side-nav`
@@ -430,7 +430,7 @@ Rules:
 
 ### Do not
 
-- Do not style EVA as an exchange, casino, brokerage, or profit leaderboard.
+- Do not style evatick as an exchange, casino, brokerage, or profit leaderboard.
 - Do not fill the page with green gradients or glowing borders.
 - Do not use green/red to grade the user's subjective judgment.
 - Do not make every section a rounded floating card.
@@ -452,7 +452,7 @@ Before changing UI:
 
 Prompt example:
 
-> Build an EVA historical market training workspace using this DESIGN.md. Use a dark 9/3 chart-and-review layout, restrained mint branding, separate up/down candle tokens, compact playback-style reveal controls, and a calm observation composer. Preserve dense financial legibility. Do not use glassmorphism, crypto imagery, oversized cards, profit language, or decorative glow around data.
+> Build an evatick historical market training workspace using this DESIGN.md. Use a dark 9/3 chart-and-review layout, restrained mint branding, separate up/down candle tokens, compact playback-style reveal controls, and a calm observation composer. Preserve dense financial legibility. Do not use glassmorphism, crypto imagery, oversized cards, profit language, or decorative glow around data.
 
 ## 17. Known gaps
 

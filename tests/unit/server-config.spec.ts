@@ -48,7 +48,7 @@ function configuration() {
   }
 }
 
-describe('EVA daemon configuration', () => {
+describe('evatick daemon configuration', () => {
   it('loads one versioned file and resolves relative paths from its directory', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'evatickd-config-'))
     const path = join(directory, 'config.json')

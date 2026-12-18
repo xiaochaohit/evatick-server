@@ -1,1 +1,1 @@
-"""Process-isolated AKShare bridge owned by EVA 服务端."""
+"""Process-isolated AKShare bridge owned by evatick 服务端."""

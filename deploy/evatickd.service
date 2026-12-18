@@ -1,5 +1,5 @@
 [Unit]
-Description=EVA data service
+Description=evatick data service
 Wants=network-online.target
 After=network-online.target
 

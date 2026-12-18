@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted.
+The display name was superseded by [ADR 0063](0063-use-evatick-brand.md). The protocol identifiers remain in use.
 
 ## Decision
 

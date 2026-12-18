@@ -1,4 +1,4 @@
-"""Persistent AmazingData bridge for EVA Tick."""
+"""Persistent AmazingData bridge for evatick."""
 
 from .server import serve
 
