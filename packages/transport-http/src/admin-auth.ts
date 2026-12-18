@@ -200,6 +200,7 @@ export class AdminAuth {
   private isProtectedPath(path: string): boolean {
     if (path === '/admin/login' || path === '/admin/session') return false
     return path.startsWith('/admin') ||
+      path.startsWith('/v1/factor-data') ||
       path.startsWith('/v1/data-sync') ||
       path.startsWith('/v1/data-sources') ||
       path.startsWith('/v1/local-data') ||

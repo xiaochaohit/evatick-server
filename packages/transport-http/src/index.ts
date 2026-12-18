@@ -30,6 +30,7 @@ import { AdminAuth } from './admin-auth.js'
 import { ApiKeyAuth } from './api-key-auth.js'
 import { apiKeyDashboardHtml } from './api-key-dashboard.js'
 import { BoundedExecutor, SingleFlight } from './concurrency.js'
+import { registerFactorData } from './factor-routes.js'
 import { dataBrowserDashboardHtml } from './data-browser-dashboard.js'
 import { dataSourceDashboardHtml } from './data-source-dashboard.js'
 import { DataSourcePreferences } from './data-source-preferences.js'
@@ -422,6 +423,8 @@ export class EvaHttpService extends Service {
       },
       loadAdjustmentFactors,
     })
+
+    registerFactorData(this.app, this.dataSyncManager)
 
     const dataSourcesResponse = async () => {
       const routing = await this.dataSourcePreferences.list()

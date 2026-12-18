@@ -4,6 +4,7 @@ import { stat } from 'node:fs/promises'
 import { parsePreviewInterval, previewBucket } from './preview-interval.js'
 
 import { DuckDBInstance, type DuckDBConnection } from '@duckdb/node-api'
+import { ensureFactorTables } from './factor-import.js'
 import { ProviderRoutingError } from '@evatick/core'
 
 import { BoundedExecutor } from './concurrency.js'
@@ -1270,6 +1271,19 @@ export class DataSyncManager {
     })
   }
 
+  // A separate connection on the existing instance keeps reads and imports
+  // outside the sync writer's staging tables and transaction boundaries.
+  async withFactorConnection<T>(task: (db: DuckDBConnection) => Promise<T>): Promise<T> {
+    await this.ready
+    if (!this.instance) throw new Error('data sync database is closed')
+    const db = await this.instance.connect()
+    try {
+      return await task(db)
+    } finally {
+      db.closeSync()
+    }
+  }
+
   async localDataSources() {
     await this.ready
     const reader = await this.db.runAndReadAll(`
@@ -1489,6 +1503,7 @@ export class DataSyncManager {
         fetched_at VARCHAR
       );
     `)
+    await ensureFactorTables(this.db)
     const volumeColumns = await this.db.runAndReadAll(`
       SELECT table_name, data_type
       FROM information_schema.columns

@@ -169,7 +169,8 @@ export class ApiKeyAuth {
 
   private isCliPath(path: string): boolean {
     if (!path.startsWith('/v1/')) return false
-    return !path.startsWith('/v1/data-sync') &&
+    return !path.startsWith('/v1/factor-data') &&
+      !path.startsWith('/v1/data-sync') &&
       !path.startsWith('/v1/data-sources') &&
       !path.startsWith('/v1/local-data') &&
       !path.startsWith('/v1/api-keys')
