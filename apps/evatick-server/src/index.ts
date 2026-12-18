@@ -27,6 +27,7 @@ export interface EvaTickServerOptions {
   healthCheckTimeoutMs?: number
   catalogPath?: string
   historyPath?: string
+  factorSocketPath?: string
   adminUsername?: string
   adminPassword?: string
   adminCredentialsPath?: string

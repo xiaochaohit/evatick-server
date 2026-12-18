@@ -1,4 +1,5 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { request } from 'node:http'
+import { mkdtemp, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -27,7 +28,7 @@ function bar(date: string, amount: string | null): ProviderBar {
   }
 }
 
-async function withHistory(test: (url: string) => Promise<void>) {
+async function withHistory(test: (url: string, socket: string) => Promise<void>) {
   const directory = await mkdtemp(join(tmpdir(), 'eva-factor-data-'))
   const historyPath = join(directory, 'history.duckdb')
   const upstream = vi.fn(async (): Promise<never> => {
@@ -78,12 +79,13 @@ async function withHistory(test: (url: string) => Promise<void>) {
       await manager.close()
     }
 
-    const server = await createEvaTickServer({ historyPath, healthCheckIntervalMs: 0 })
+    const socket = join(directory, 'prices.sock')
+    const server = await createEvaTickServer({ historyPath, healthCheckIntervalMs: 0, factorSocketPath: socket })
     try {
       await server.mountProvider({
         id: 'akshare', listInstruments: upstream, getBars: upstream, getAdjustmentFactors: upstream,
       })
-      await test(server.url)
+      await test(server.url, socket)
       expect(upstream).not.toHaveBeenCalled()
     } finally {
       await server.close()
@@ -107,6 +109,30 @@ function upload(url: string, csv: string, commit: boolean) {
 }
 
 describe('factor data management', () => {
+  it('makes local daily history available only on a separate read-only socket', async () => {
+    await withHistory(async (url, socketPath) => {
+      const get = (path: string, method = 'GET') => new Promise<{ status: number; body: string }>((resolve, reject) => {
+        request({ socketPath, path, method }, res => {
+          let body = ''
+          res.on('data', chunk => { body += chunk })
+          res.on('end', () => resolve({ status: res.statusCode!, body }))
+        }).on('error', reject).end()
+      })
+      expect((await stat(socketPath)).mode & 0o777).toBe(0o660)
+      const result = await get(series)
+      expect(result.status).toBe(200)
+      const { data } = JSON.parse(result.body)
+      expect(data.instrument_id).toBe(stock.instrumentId)
+      expect(data.items).toEqual((await read(url, series)).items)
+      expect((await fetch(url + series)).status).toBe(404)
+      expect((await get('/v1/factor-data/import', 'POST')).status).toBe(404)
+      expect((await get('/admin')).status).toBe(404)
+      expect((await get(series + '&as_of=2024-02-01')).status).toBe(400)
+      expect((await get('/series')).status).toBe(400)
+      expect((await fetch(url + '/v1/factor-data/session')).status).toBe(401)
+    })
+  })
+
   it('opens the console and counts only stored equities in the requested range', async () => {
     await withHistory(async (url) => {
       const page = await fetch(`${url}/admin/factors`)
@@ -285,10 +311,17 @@ describe('factor data management', () => {
       const page = await fetch(`${server.url}/admin/factors`, { redirect: 'manual' })
       expect(page.status).toBe(302)
       expect(page.headers.get('location')).toContain('/admin/login?next=')
-      for (const path of [coverage, series, '/versions', '/minutes']) {
+      for (const path of [coverage, series, '/versions', '/minutes', '/session']) {
         expect((await fetch(`${server.url}/v1/factor-data${path}`)).status).toBe(401)
       }
       expect((await upload(server.url, header, true)).status).toBe(401)
+      const login = await fetch(server.url + '/admin/session', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ username: 'admin', password: 'test-admin-only' }),
+      })
+      expect(login.status).toBe(200)
+      const cookie = login.headers.get('set-cookie')!.split(';')[0]
+      expect((await fetch(server.url + '/v1/factor-data/session', { headers: { cookie } })).status).toBe(204)
     } finally {
       await server.close()
     }

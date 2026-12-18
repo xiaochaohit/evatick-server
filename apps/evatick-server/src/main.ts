@@ -62,6 +62,7 @@ export async function startEvaTickDaemon(configurationPath: string) {
     port: configuration.server.port,
     catalogPath: configuration.storage.catalogPath,
     historyPath: configuration.storage.historyPath,
+    factorSocketPath: process.env.EVA_FACTOR_SOCKET,
     dataSourcePreferencesPath: configuration.storage.dataSourcePreferencesPath,
     adminUsername: configuration.admin.username,
     adminPassword: configuration.admin.initialPassword,

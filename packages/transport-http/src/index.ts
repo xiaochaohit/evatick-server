@@ -30,6 +30,7 @@ import { AdminAuth } from './admin-auth.js'
 import { ApiKeyAuth } from './api-key-auth.js'
 import { apiKeyDashboardHtml } from './api-key-dashboard.js'
 import { BoundedExecutor, SingleFlight } from './concurrency.js'
+import { listenFactorSocket } from './factor-socket.js'
 import { registerFactorData } from './factor-routes.js'
 import { dataBrowserDashboardHtml } from './data-browser-dashboard.js'
 import { dataSourceDashboardHtml } from './data-source-dashboard.js'
@@ -96,6 +97,7 @@ export class EvaHttpService extends Service {
   private readonly adminAuth: AdminAuth
   private readonly apiKeyAuth: ApiKeyAuth
   private catalogRefreshTimer: ReturnType<typeof setTimeout> | undefined
+  private factorSocket?: FastifyInstance
   private address: string | undefined
 
   constructor(
@@ -107,6 +109,7 @@ export class EvaHttpService extends Service {
       healthCheckIntervalMs?: number
       healthCheckTimeoutMs?: number
       historyPath?: string
+      factorSocketPath?: string
       adminUsername?: string
       adminPassword?: string
       adminCredentialsPath?: string
@@ -425,6 +428,9 @@ export class EvaHttpService extends Service {
     })
 
     registerFactorData(this.app, this.dataSyncManager)
+    // Used only to verify an existing administrator session at a reverse proxy.
+    this.app.get('/v1/factor-data/session', async (_, reply) =>
+      reply.header('cache-control', 'no-store').code(this.adminAuth.enabled ? 204 : 401).send())
 
     const dataSourcesResponse = async () => {
       const routing = await this.dataSourcePreferences.list()
@@ -1729,7 +1735,15 @@ export class EvaHttpService extends Service {
     if (!this.address) {
       await this.adminAuth.initializeForListen()
       await this.apiKeyAuth.initializeForListen()
-      this.address = await this.app.listen({ host, port })
+      if (this.config.factorSocketPath) {
+        this.factorSocket = await listenFactorSocket(this.config.factorSocketPath, this.dataSyncManager)
+      }
+      try {
+        this.address = await this.app.listen({ host, port })
+      } catch (error) {
+        await this.factorSocket?.close()
+        throw error
+      }
     }
     return this.address
   }
@@ -1738,6 +1752,8 @@ export class EvaHttpService extends Service {
     if (this.catalogRefreshTimer) clearTimeout(this.catalogRefreshTimer)
     this.catalogRefreshTimer = undefined
     this.healthMonitor.close()
+    await this.factorSocket?.close()
+    this.factorSocket = undefined
     await this.dataSyncManager.close()
     if (!this.address) return
     this.address = undefined

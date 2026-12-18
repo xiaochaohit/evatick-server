@@ -16,7 +16,7 @@ function invalid(reply: FastifyReply, detail: string) {
   })
 }
 
-function parseRange(query: Query): FactorRange | null {
+export function parseRange(query: Query): FactorRange | null {
   if (Object.values(query).some(v => typeof v !== 'string')) return null
   const as_of = query.as_of ?? ''
   const start = query.start ?? '1990-01-01'
