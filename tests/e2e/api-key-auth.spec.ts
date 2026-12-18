@@ -36,7 +36,7 @@ describe('CLI API key authentication', () => {
       const page = await fetch(`${first.url}/admin/api-keys`, { headers: { cookie } })
       expect(page.status).toBe(200)
       const pageHtml = await page.text()
-      expect(pageHtml).toContain('EVA 管理中心')
+      expect(pageHtml).toContain('evatick 管理中心')
       expect(pageHtml).toContain('API 密钥')
       expect(pageHtml).not.toContain('<h1')
       expect(pageHtml).toContain('复制')

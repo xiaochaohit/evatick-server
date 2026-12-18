@@ -1,3 +1,4 @@
+import { adminPageHead } from './admin-brand.js'
 import { factorClient } from './factor-client.js'
 import { adminNavigation, adminNavigationStyles } from './admin-navigation.js'
 import { factorFields } from './factor-import.js'
@@ -5,7 +6,7 @@ import { factorFields } from './factor-import.js'
 export const factorDashboardHtml = String.raw`<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>股票因子数据 · EVA</title>
+${adminPageHead('股票因子数据')}
 <style>
 :root{color-scheme:dark;--bg:#07110f;--panel:#0b1915;--line:#21372f;--text:#e9f3ef;--sub:#98afa5;--mint:#6ddfba;--gold:#ebbc70}
 *{box-sizing:border-box}

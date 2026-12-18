@@ -1,3 +1,4 @@
+import { adminPageHead } from './admin-brand.js'
 import { adminNavigation, adminNavigationStyles } from './admin-navigation.js'
 
 export const dataSourceDashboardHtml = String.raw`<!doctype html>
@@ -5,7 +6,7 @@ export const dataSourceDashboardHtml = String.raw`<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>数据源管理 · EVA</title>
+  ${adminPageHead('数据源管理')}
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
     :root {
@@ -173,7 +174,7 @@ export const dataSourceDashboardHtml = String.raw`<!doctype html>
         <div class="error" id="error"></div>
       </aside>
     </section>
-    <footer>EVA · PROVIDER OBSERVABILITY</footer>
+    <footer>evatick · PROVIDER OBSERVABILITY</footer>
   </main>
 
   <script>

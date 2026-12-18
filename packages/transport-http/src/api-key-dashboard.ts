@@ -1,8 +1,9 @@
+import { adminPageHead } from './admin-brand.js'
 import { adminNavigation, adminNavigationStyles } from './admin-navigation.js'
 
 export const apiKeyDashboardHtml = String.raw`<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>API 密钥 · EVA</title><style>
+${adminPageHead('API 密钥')}<style>
   *{box-sizing:border-box}body{margin:0;color:#dceae5;background:#07110f;font-family:"Noto Sans SC",system-ui,sans-serif}${adminNavigationStyles}
   main{width:min(1000px,calc(100% - 40px));margin:28px auto}
   .panel{padding:24px;border:1px solid #1d342d;border-radius:14px;background:#0b1916;margin-bottom:20px}.create{display:flex;gap:12px}input{flex:1;padding:12px 14px;border:1px solid #29473d;border-radius:9px;color:#eef8f4;background:#081310;font:inherit}button{padding:11px 16px;border:0;border-radius:9px;color:#061410;background:#59d6ad;font-weight:700;cursor:pointer}.secondary{padding:7px 10px;color:#a8c5bb;background:#142923}.danger{padding:7px 10px;color:#ff968b;background:#2b1716}.actions{display:flex;gap:7px;justify-content:flex-end;white-space:nowrap}.access-control{display:flex;align-items:center;justify-content:space-between;gap:24px}.access-copy strong{display:block;margin-bottom:7px}.access-copy p{margin:0;color:#82968f;font-size:14px;line-height:1.6}.switch{position:relative;flex:0 0 auto;width:52px;height:30px}.switch input{position:absolute;opacity:0}.slider{position:absolute;inset:0;border:1px solid #355148;border-radius:99px;background:#142923;cursor:pointer;transition:.2s}.slider:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#82968f;transition:.2s}.switch input:checked+.slider{border-color:#59d6ad;background:#1b5947}.switch input:checked+.slider:before{transform:translateX(22px);background:#8ee7ca}.switch input:disabled+.slider{cursor:wait;opacity:.6}

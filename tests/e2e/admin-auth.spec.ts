@@ -38,7 +38,7 @@ describe('management console authentication', () => {
       const loginPage = await fetch(`${server.url}/admin/login`)
       expect(loginPage.status).toBe(200)
       const loginHtml = await loginPage.text()
-      expect(loginHtml).toContain('EVA 管理中心')
+      expect(loginHtml).toContain('evatick 管理中心')
       expect(loginHtml).toContain('登录管理后台')
 
       const api = await fetch(`${server.url}/v1/data-sync`)
@@ -58,13 +58,47 @@ describe('management console authentication', () => {
       })
       expect(protectedPage.status).toBe(200)
       const protectedHtml = await protectedPage.text()
-      expect(protectedHtml).toContain('EVA 管理中心')
+      expect(protectedHtml).toContain('evatick 管理中心')
       expect(protectedHtml).toContain('修改密码')
 
       const protectedApi = await fetch(`${server.url}/v1/data-sync`, {
         headers: { cookie: accepted.cookie },
       })
       expect(protectedApi.status).toBe(200)
+    } finally {
+      await server.close()
+    }
+  })
+
+  it('keeps the same evatick name and icon on every console page', async () => {
+    const server = await createEvaTickServer({ adminPassword: initialPassword, healthCheckIntervalMs: 0 })
+    try {
+      const { cookie } = await login(server.url, initialPassword)
+      const pages = [
+        ['/admin/login', '登录'],
+        ['/admin/password', '修改密码'],
+        ['/admin', '数据浏览'],
+        ['/admin/factors', '股票因子数据'],
+        ['/admin/data-sources', '数据源管理'],
+        ['/admin/data-sync', '历史数据同步'],
+        ['/admin/api-keys', 'API 密钥'],
+      ]
+      let logo: string | undefined
+      for (const [path, title] of pages) {
+        const page = await fetch(server.url + path, {
+          headers: path === '/admin/login' ? {} : { cookie },
+          redirect: 'manual',
+        })
+        expect(page.status, path).toBe(200)
+        const html = await page.text()
+        expect(html, path).toContain(`<title>${title} · evatick</title>`)
+        expect(html, path).toContain('evatick 管理中心')
+        logo ??= html.match(/<img class="brand-mark" src="([^"]+)"/)?.[1]
+        expect(logo, path).toMatch(/^data:image\/svg\+xml,/)
+        expect(html, path).toContain(`<link rel="icon" type="image/svg+xml" href="${logo}">`)
+        expect(html, path).toContain(`<img class="brand-mark" src="${logo}"`)
+        expect(html, path).not.toMatch(/\bEVA(?:\s?Tick)?\b/)
+      }
     } finally {
       await server.close()
     }
