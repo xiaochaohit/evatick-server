@@ -36,12 +36,49 @@ aside{overflow:hidden}.filters{display:grid;gap:10px;padding:15px}
 .stock strong{font-size:14px}.stock small{display:block;margin-top:4px}
 #focus{min-width:0}.intro{padding:20px}.intro .line{margin-bottom:12px}
 #id{font:13px ui-monospace,monospace;color:var(--sub)}
-#groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.dataset{padding:13px;white-space:normal;text-align:left;background:#0e201a;min-width:0}
-.dataset[aria-pressed=true]{background:#113328;border-color:var(--mint)}
-.dataset strong{font-size:14px}.dataset small{display:block}
-.track{margin:11px 0 8px;height:4px;border-radius:2px;background:#284038;overflow:hidden}
-.track div{height:100%;background:currentColor}
+#factor-picker{position:relative;width:min(100%,570px);margin-top:16px}
+#factor-trigger{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-color:#36594d;padding:11px 15px;background:#10261f;color:var(--text)}
+#factor-trigger:hover,#factor-trigger[aria-expanded=true]{border-color:var(--mint)}
+#factor-trigger::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--mint);border-bottom:1.5px solid var(--mint);transform:translateY(-2px) rotate(45deg);margin-left:2px}
+#factor-trigger[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#factor-selected{flex:1;min-width:0}
+.factor-row{display:flex;align-items:center;gap:14px;white-space:nowrap;font-size:13px}
+.option-name{flex:1;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600}
+.option-name small{font-weight:400;margin-left:8px}
+.track{width:68px;height:4px;border-radius:2px;background:#294239;overflow:hidden}
+.track i{display:block;height:100%;background:currentColor}
+.count{color:#b3c9bf;text-align:right;min-width:105px;font-size:12px}
+.quality{display:inline-flex;align-items:center;gap:6px;font-weight:550;font-size:12px;min-width:72px}
+.quality::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.quality.muted::before{background:#638176}
+#factor-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:12;overflow:hidden;border:1px solid #37594e;border-radius:11px;background:#0c1d18;box-shadow:0 14px 34px #0007;scroll-margin-bottom:14px}
+.picker-tools{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+#factor-search{flex:1;color:var(--text);padding:7px 10px;background:#071510}
+#factor-search::placeholder{color:var(--sub)}
+#factor-mode{font-size:12px;padding:7px 4px}
+#groups{position:relative;max-height:min(366px,46dvh);overflow:auto;overscroll-behavior:contain;scrollbar-color:#396254 transparent;padding:4px}
+#groups .factor-row{padding:11px 11px;border-radius:6px;cursor:pointer}
+#groups .factor-row::after{content:"";width:12px;flex-shrink:0}
+#groups [aria-selected=true]{color:var(--mint);background:#14372b}
+#groups [aria-selected=true]::after{width:9px;height:5px;margin-right:1px;border-left:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(-45deg)}
+#groups .pointed{box-shadow:inset 0 0 0 1px #5c9984}
+#groups .factor-row:hover{background:#1b4034}
+#factor-none{text-align:center;padding:20px 10px;color:var(--sub)}
+.picker-foot{border-top:1px solid var(--line);padding:9px 15px;font-size:12px;color:var(--sub)}
+@media(max-width:880px){
+  .track,.option-name small{display:none}.factor-row,#factor-trigger{gap:8px}.count{min-width:0}
+}
+@media(max-width:760px){
+  #factor-trigger{padding:10px}.factor-row{gap:6px}.option-name{font-size:13px}
+  #groups .factor-row{padding:11px 6px}.quality{min-width:0;font-size:11px}.count{font-size:11px}
+  .picker-foot{font-size:11px;padding:8px 10px}
+}
+@media(max-width:420px){
+  .factor-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:8px;row-gap:2px}
+  .count{grid-row:2;grid-column:1/3;text-align:left}.quality{grid-column:2;grid-row:1}
+  #groups .factor-row::after{grid-row:1/3;grid-column:3}
+  #factor-selected{grid-template-columns:minmax(0,1fr) auto}
+}
 .good{color:var(--mint)}.warn{color:var(--gold)}.muted{color:var(--sub)}
 .records{margin-top:14px;overflow:hidden}.box{padding:16px 20px}.box p{margin-top:7px}
 .scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
@@ -64,8 +101,8 @@ dialog textarea{width:100%;height:145px;resize:vertical;font:12px/1.65 ui-monosp
 #dictionary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:9px 0;font-size:12px;color:var(--sub)}
 details{margin:12px 0}summary{cursor:pointer;color:var(--mint)}
 #check{margin:10px 0;min-height:20px}
-@media(max-width:1050px){.layout{grid-template-columns:220px minmax(0,1fr);gap:12px}#groups{grid-template-columns:repeat(2,minmax(0,1fr))}#mode{margin-left:0}.intro,.box{padding:14px}}
-@media(max-width:760px){main{width:calc(100% - 24px);margin:16px auto}.layout{grid-template-columns:1fr}#stocks{max-height:170px}.tools label{max-width:48%}.tools{margin:12px 0}.filters{grid-template-columns:1fr auto}.filters .line,#absent{grid-column:1/-1}#dictionary{grid-template-columns:1fr}.dataset{padding:10px}.dataset strong{font-size:13px}.dataset small{font-size:11px}.dataset .line{gap:3px}#id{font-size:11px}.box{padding:13px}h1{font-size:21px}.site-header{position:relative}}
+@media(max-width:1050px){.layout{grid-template-columns:220px minmax(0,1fr);gap:12px}#mode{margin-left:0}.intro,.box{padding:14px}}
+@media(max-width:760px){main{width:calc(100% - 24px);margin:16px auto}.layout{grid-template-columns:1fr}#stocks{max-height:170px}.tools label{max-width:48%}.tools{margin:12px 0}.filters{grid-template-columns:1fr auto}.filters .line,#absent{grid-column:1/-1}#dictionary{grid-template-columns:1fr}#id{font-size:11px}.box{padding:13px}h1{font-size:21px}.site-header{position:relative}}
 </style></head>
 <body>${adminNavigation('factors')}
 <main>
@@ -87,7 +124,17 @@ details{margin:12px 0}summary{cursor:pointer;color:var(--mint)}
 <div id="details" hidden>
 <section class="panel intro">
 <div class="line"><div><h2 id="name"></h2><span id="id"></span></div><div class="actions"><button id="matrix" aria-pressed="false">按日对照</button><button id="history">该股补录历史</button><button id="export">导出日表 CSV</button></div></div>
-<div id="groups"></div><p class="sub" id="basis" style="margin-top:12px"></p>
+<div id="factor-picker">
+<button type="button" id="factor-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="groups" aria-labelledby="factor-label factor-selected">
+<span id="factor-label" class="sub">因子</span><span id="factor-selected" class="factor-row"></span></button>
+<div id="factor-panel" hidden>
+<div class="picker-tools"><input type="search" id="factor-search" role="combobox" aria-label="搜索因子或字段" aria-autocomplete="list" aria-controls="groups" aria-expanded="false" placeholder="搜索因子、字段或代码" autocomplete="off">
+<button id="factor-mode" type="button" class="link">按字段查看</button></div>
+<div id="groups" role="listbox" aria-label="因子与数据完整度" aria-describedby="factor-note"></div>
+<p id="factor-none" role="status" hidden>没有匹配的因子或字段</p>
+<p class="picker-foot" id="factor-note">齐全日数 / 对照日数。分钟按已存记录核对，财务仅按观察日统计。</p>
+</div></div>
+<p class="sub" id="basis" style="margin-top:12px"></p>
 </section>
 <section class="panel records">
 <div class="box"><div class="line"><h3 id="title"></h3><div id="views" class="actions"><label><input id="missing" type="checkbox"> 只看缺失或异常</label></div></div>

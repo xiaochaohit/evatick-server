@@ -1,3 +1,5 @@
+import { factorPicker } from './factor-picker.js'
+
 export const factorClient = String.raw`
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -48,7 +50,7 @@ function notice(msg='',error=false){
 }
 let listRevision=0,detailRevision=0;
 function clearFocus(message){
-  state.data=null;$('details').hidden=true;$('empty').hidden=false;$('empty').textContent=message;
+  closePicker();state.data=null;$('details').hidden=true;$('empty').hidden=false;$('empty').textContent=message;
 }
 async function loadStocks(offset=0){
   const request=++listRevision;
@@ -71,7 +73,6 @@ async function loadStocks(offset=0){
 async function selectStock(s){
   const request=++detailRevision;
   state.stock=s;state.page=0;
-  state.field=groups.find(([id])=>id===state.group)?.[2].includes($('absent').value)?$('absent').value:'';
   $('missing').checked=false;
   $('stocks').querySelectorAll('button').forEach((btn,i)=>btn.setAttribute('aria-current',String(state.stocks[i]===s)));
   clearFocus('正在读取 '+s.name+'…');
@@ -92,6 +93,7 @@ async function selectStock(s){
     const noBar=state.rows.filter(r=>!r.has_bar&&(r.benchmark_day||r.records)&&r.suspended!==1).length;
     $('basis').textContent=(data.comparison_days?'区间内取本地沪深 300 的 '+num(data.comparison_days)+' 个日期作对照。':'无足够的本地沪深 300 日期用于核对。')+
       ' 无日线待核 '+noBar+' 日。缺行不推断停牌，范围外及双方都缺失的日期无法识别。';
+    state.options=coverageOptions();
     renderGroups();renderGrid();
   }catch(e){if(request===detailRevision)clearFocus(e.message)}
 }
@@ -111,19 +113,7 @@ function problem(row,g){
   if(g==='minutes'&&row.records&&row.complete_records!==row.records)return '含未完成记录';
   return '';
 }
-function renderGroups(){
-  $('matrix').setAttribute('aria-pressed',String(state.group==='matrix'));
-  $('groups').innerHTML=groups.map(([g,name,keys])=>{
-    const rows=datasetRows(g);
-    const present=rows.filter(r=>keys.some(k=>value(r,k)!=null)).length;
-    const complete=rows.filter(r=>!problem(r,g)&&keys.every(k=>value(r,k)!=null)).length;
-    const ratio=rows.length?100*complete/rows.length:0;
-    const status=!present?'无记录':g==='financial'?present+' 个观察日':g==='minutes'?present+' 日有记录':complete===rows.length?'已覆盖':'部分缺失';
-    const note=!present?(fields[keys[0]]?'暂无可见补录':'暂无可见数据'):g==='financial'?complete+' 个字段齐全的观察日':g==='minutes'?num(state.data.minutes.reduce((n,r)=>n+r.records,0))+' 条分钟线':num(complete)+' / '+num(rows.length)+' 日字段齐全';
-    return '<button class="dataset" data-group="'+g+'" aria-pressed="'+(state.group===g)+'"><span class="line"><strong>'+name+'</strong><small class="'+
-      (!present?'muted':ratio===100?'good':'warn')+'">'+status+'</small></span><div class="track"><div class="'+(ratio===100?'good':'warn')+'" style="width:'+ratio+'%"></div></div><small>'+note+'</small></button>';
-  }).join('');
-}
+${factorPicker}
 function renderMatrix(){
   $('title').textContent='按日对照';
   $('views').hidden=true;
@@ -203,24 +193,21 @@ $('absent').onchange=()=>{
   const field=$('absent').value;
   const target=groups.find(([id,,keys])=>id===field||keys.includes(field));
   if(target)state.group=target[0];
+  state.field=target?.[2].includes(field)?field:'';
   loadStocks();
 };
 $('stocks').onclick=e=>{
   const stock=e.target.closest('[data-index]');
   if(stock)selectStock(state.stocks[stock.dataset.index]);
 };
-function switchGroup(g){
-  state.group=g;state.page=0;state.field='';$('missing').checked=false;
+function switchGroup(g,field=''){
+  state.group=g;state.page=0;state.field=field;$('missing').checked=false;
   renderGroups();renderGrid();
 }
 $('matrix').onclick=()=>switchGroup(state.group==='matrix'?'daily':'matrix');
-$('groups').onclick=e=>{
-  const card=e.target.closest('[data-group]');
-  if(card)switchGroup(card.dataset.group);
-};
 $('chips').onclick=e=>{
   if(e.target.dataset.field===undefined)return;
-  state.field=e.target.dataset.field;state.page=0;renderGrid();
+  state.field=e.target.dataset.field;state.page=0;renderGroups();renderGrid();
 };
 $('missing').onchange=()=>{state.page=0;renderGrid()};
 document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
